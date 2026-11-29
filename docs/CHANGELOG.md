@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.22.1](https://github.com/sandro-almeida-silva/cifrases/compare/v1.22.0...v1.22.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **player:** tela cheia só com a música e acordes ancorados ao glifo ([#91](https://github.com/sandro-almeida-silva/cifrases/issues/91), [#92](https://github.com/sandro-almeida-silva/cifrases/issues/92)) ([#93](https://github.com/sandro-almeida-silva/cifrases/issues/93)) ([1f8ac93](https://github.com/sandro-almeida-silva/cifrases/commit/1f8ac937cad583a9c1f80c8733a026e4de3fd2b8)), closes [#82](https://github.com/sandro-almeida-silva/cifrases/issues/82) [#83](https://github.com/sandro-almeida-silva/cifrases/issues/83) [#86](https://github.com/sandro-almeida-silva/cifrases/issues/86) [#85](https://github.com/sandro-almeida-silva/cifrases/issues/85) [#88](https://github.com/sandro-almeida-silva/cifrases/issues/88) [#89](https://github.com/sandro-almeida-silva/cifrases/issues/89)
+
 # [1.22.0](https://github.com/sandro-almeida-silva/cifrases/compare/v1.21.2...v1.22.0) (2026-11-29)
 
 
