@@ -20,7 +20,7 @@ test.describe("Importação de cifra colada", () => {
     await page.getByLabel("Texto da cifra").fill(cifra);
     const preview = page.getByLabel("Prévia da cifra");
     await expect(preview.getByText("Cante comigo agora")).toBeVisible();
-    await expect(preview.getByText("Am", { exact: true })).toBeVisible();
+    await expect(preview.locator('[data-chord="Am"]')).toBeVisible();
     await expect(page.getByText("Revise antes de salvar")).toBeVisible();
     await expect(page.getByRole("button", { name: "Salvar na biblioteca" })).toBeDisabled();
 

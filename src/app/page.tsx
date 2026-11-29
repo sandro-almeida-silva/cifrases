@@ -1911,6 +1911,9 @@ function ResourceCard({ label, available, detail }: { label: string; available: 
   );
 }
 
+/** Em tela cheia a letra sobra espaço: parte de uma fonte maior (A−/A+ continuam valendo). */
+const FULLSCREEN_FONT_BOOST = 1.25;
+
 function PlayerView({
   song,
   transpose,
@@ -1986,6 +1989,7 @@ function PlayerView({
 }) {
   const [nativeFullscreen, setNativeFullscreen] = useState(false);
   const [simulatedFullscreen, setSimulatedFullscreen] = useState(false);
+  const [controlsOpen, setControlsOpen] = useState(false);
   const [portrait, setPortrait] = useState(false);
   const [touch, setTouch] = useState(false);
   const isFullscreen = nativeFullscreen || simulatedFullscreen;
@@ -2053,6 +2057,7 @@ function PlayerView({
   async function toggleFullscreen() {
     if (isFullscreen) {
       setSimulatedFullscreen(false);
+      setControlsOpen(false);
       unlockOrientation(screen);
       if (document.fullscreenElement) await document.exitFullscreen();
       return;
@@ -2073,11 +2078,33 @@ function PlayerView({
   return (
     <section
       data-fullscreen={isFullscreen ? "true" : undefined}
-      className={isFullscreen ? "fixed inset-0 z-50 h-dvh overflow-y-auto bg-background pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))]" : undefined}
+      className={isFullscreen ? "fixed inset-0 z-50 h-dvh overflow-y-auto bg-background pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))]" : undefined}
     >
       {shouldSuggestLandscape({ fullscreen: isFullscreen, portrait, touch }) ? (
-        <p role="status" className="mb-3 rounded-2xl border border-brand/30 bg-brand/10 px-3 py-2 text-sm">Gire o aparelho para a horizontal para ler melhor em tela cheia.</p>
+        <p role="status" className="pointer-events-none fixed inset-x-0 bottom-2 z-[60] mx-auto w-max max-w-[90vw] rounded-full border border-brand/30 bg-black/70 px-3 py-1 text-xs text-white">Gire o aparelho para a horizontal para ler melhor.</p>
       ) : null}
+      {isFullscreen ? (
+        <div className="fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[max(0.5rem,env(safe-area-inset-top))] z-[60] flex flex-col items-end gap-2">
+          <div className="flex gap-2">
+            <button type="button" className="grid size-10 place-items-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur" onClick={() => setControlsOpen((value) => !value)} aria-label="Controles" aria-expanded={controlsOpen}><Settings2 size={18} /></button>
+            <button type="button" className="grid size-10 place-items-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur" onClick={toggleFullscreen} aria-label="Sair da tela cheia"><X size={18} /></button>
+          </div>
+          {controlsOpen ? (
+            <fieldset aria-label="Controles da tela cheia" className="m-0 flex min-w-0 max-w-[min(22rem,90vw)] flex-wrap justify-end gap-2 rounded-2xl border border-white/20 bg-black/75 p-2 backdrop-blur">
+              <button type="button" className="rounded-xl border border-white/20 px-3 py-2 text-sm text-white" onClick={() => onPreferences({ fontScale: Math.max(0.8, preferences.fontScale - 0.1) })}>A−</button>
+              <button type="button" className="rounded-xl border border-white/20 px-3 py-2 text-sm text-white" onClick={() => onPreferences({ fontScale: Math.min(1.6, preferences.fontScale + 0.1) })}>A+</button>
+              <button type="button" className="rounded-xl bg-brand px-3 py-2 text-sm text-white" onClick={() => onTranspose(transpose - 1)}>− ½</button>
+              <button type="button" className="rounded-xl border border-white/20 px-3 py-2 text-sm text-white" onClick={() => onTranspose(0)}>Original</button>
+              <button type="button" className="rounded-xl bg-brand px-3 py-2 text-sm text-white" onClick={() => onTranspose(transpose + 1)}>+ ½</button>
+              <button type="button" className="rounded-xl border border-white/20 px-3 py-2 text-sm text-white" onClick={() => (preferences.autoScroll ? onToggleAutoScrollPaused() : onPreferences({ autoScroll: true }))}>
+                {preferences.autoScroll ? (autoScrollPaused ? "Retomar rolagem" : "Pausar rolagem") : "Ativar rolagem"}
+              </button>
+            </fieldset>
+          ) : null}
+        </div>
+      ) : null}
+      {/* Em tela cheia o restante da interface fica oculto, mas montado: o áudio não é interrompido. */}
+      <div className={isFullscreen ? "hidden" : undefined}>
       <button type="button" className="inline-flex items-center gap-2 text-sm text-muted" onClick={onBack}><ArrowLeft size={15} /> Biblioteca</button>
       {playlistNav ? (
         <nav className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-surface px-3 py-2 text-sm" aria-label="Navegação do repertório">
@@ -2182,7 +2209,12 @@ function PlayerView({
         </nav>
       </div>
 
-      <div className={`mx-auto mt-6 w-full ${maxWidthClass} space-y-8 rounded-3xl border p-5 sm:p-8 ${preferences.highContrast ? "border-white/40 bg-black text-white" : "border-white/10 bg-surface"}`} style={{ fontSize: `${preferences.fontScale}rem` }}>
+      </div>
+
+      <div
+        className={isFullscreen ? `w-full space-y-4 ${preferences.highContrast ? "bg-black text-white" : ""}` : `mx-auto mt-6 w-full ${maxWidthClass} space-y-8 rounded-3xl border p-5 sm:p-8 ${preferences.highContrast ? "border-white/40 bg-black text-white" : "border-white/10 bg-surface"}`}
+        style={{ fontSize: `${preferences.fontScale * (isFullscreen ? FULLSCREEN_FONT_BOOST : 1)}rem` }}
+      >
         <SongSections
           sections={song.sections}
           transpose={transpose}
@@ -2190,6 +2222,7 @@ function PlayerView({
           highContrast={preferences.highContrast}
           activeLineId={activeLineId}
           idPrefix="player-section-"
+          compact={isFullscreen}
         />
       </div>
     </section>

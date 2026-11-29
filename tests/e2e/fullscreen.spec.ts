@@ -7,6 +7,7 @@ const song = {
   title: "Canção Tela Cheia",
   artist: "Cifrases",
   key: "G",
+  media: { audioUrl: "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=" },
   sections: [
     {
       id: "s1",
@@ -160,6 +161,64 @@ test.describe("Tela cheia do player (#89)", () => {
     await expect
       .poll(() => page.evaluate(() => window.__orientation))
       .toContain("unlock");
+  });
+
+  test("em tela cheia mostra somente a música e usa toda a largura (#91)", async ({ page }, testInfo) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(document, "fullscreenEnabled", { value: false, configurable: true });
+    });
+    await openPlayer(page, testInfo);
+    await expect(page.getByRole("heading", { name: "Canção Tela Cheia" })).toBeVisible();
+    await expect(page.locator("audio[data-song-id]")).toHaveCount(1);
+
+    await page.getByRole("button", { name: "Entrar em tela cheia" }).click();
+
+    // Interface ao redor oculta.
+    await expect(page.getByRole("heading", { name: "Canção Tela Cheia" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Alto contraste" })).toBeHidden();
+    await expect(page.getByRole("navigation", { name: "Navegação entre seções" })).toBeHidden();
+    await expect(page.getByText("Rolagem automática", { exact: true })).toBeHidden();
+    // O áudio continua montado (não é interrompido).
+    await expect(page.locator("audio[data-song-id]")).toHaveCount(1);
+
+    // Só a música + controles mínimos.
+    await expect(page.getByText("Letra para testar a tela cheia.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Controles" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sair da tela cheia" })).toBeVisible();
+
+    // A letra usa praticamente toda a largura da viewport.
+    const viewport = page.viewportSize();
+    const lineBox = await page.locator("[data-player-line-id]").first().boundingBox();
+    expect(lineBox?.width ?? 0).toBeGreaterThanOrEqual((viewport?.width ?? 0) - 40);
+
+    // Sair restaura a interface completa.
+    await page.getByRole("button", { name: "Sair da tela cheia" }).click();
+    await expect(page.getByRole("heading", { name: "Canção Tela Cheia" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Alto contraste" })).toBeVisible();
+  });
+
+  test("painel de controles ajusta fonte e transposição sem sair da tela cheia (#91)", async ({ page }, testInfo) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(document, "fullscreenEnabled", { value: false, configurable: true });
+    });
+    await openPlayer(page, testInfo);
+    await page.getByRole("button", { name: "Entrar em tela cheia" }).click();
+
+    const controls = page.getByRole("group", { name: "Controles da tela cheia" });
+    await expect(controls).toBeHidden();
+    await page.getByRole("button", { name: "Controles" }).click();
+    await expect(controls).toBeVisible();
+
+    const lyric = page.getByText("Letra para testar a tela cheia.");
+    const before = await lyric.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+    await controls.getByRole("button", { name: "A+" }).click();
+    await expect.poll(() => lyric.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThan(before);
+
+    await controls.getByRole("button", { name: "+ ½" }).click();
+    await expect(page.locator('[data-chord="G#"]').first()).toBeVisible();
+
+    await expect(page.getByRole("button", { name: "Sair da tela cheia" })).toBeVisible();
+    await expect(page.locator("section[data-fullscreen]")).toBeVisible();
   });
 
   test("pede para girar o aparelho em retrato com tela de toque", async ({

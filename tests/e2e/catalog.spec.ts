@@ -32,7 +32,7 @@ test.describe("Catálogo inicial", () => {
       page.getByText("Cordeiro de Deus, que tirais o pecado do mundo").first(),
     ).toBeVisible();
     await expect(
-      page.locator(".text-chord").filter({ hasText: "Bb" }).first(),
+      page.locator('[data-chord="Bb"]').first(),
     ).toBeVisible();
   });
 
