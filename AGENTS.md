@@ -200,3 +200,7 @@ Exemplo: `feat(player): add synchronized timeline`.
 Alterações que modificarem comportamento, arquitetura, contratos, fluxos ou governança devem atualizar a documentação correspondente no mesmo trabalho.
 
 A documentação canônica de backlog está em [docs/backlog.md](./docs/backlog.md).
+
+## Cadastro de músicas
+
+Ao cadastrar músicas a partir de partituras (fotos, PDFs), siga obrigatoriamente [docs/catalog-registration.md](./docs/catalog-registration.md): manter o tom da partitura, medir a posição de cada acorde sobre o caractere exato e validar com testes de domínio e E2E de alinhamento.
