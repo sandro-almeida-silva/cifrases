@@ -37,3 +37,9 @@ Acordes são elementos estruturados. A timeline suporta tempo absoluto e tempo m
 - O match com a biblioteca ignora maiúsculas e acentos e usa o artista para desempatar.
 - Músicas ausentes ficam em uma fila de importação. Ao importar a cifra de uma delas, ela entra no repertório na posição original da lista.
 - Uma música aparece uma única vez no repertório, mesmo repetida na lista.
+
+## Posição dos acordes (`chord.position`)
+
+`position` é o **índice do caractere** da letra (`text`) sobre o qual o acorde fica (0 = primeiro caractere). O player renderiza acordes e letra na mesma fonte monoespaçada e no mesmo tamanho, então o acorde é desenhado exatamente `position` colunas à direita do início da linha. Linhas longas rolam na horizontal em vez de quebrar, para que o acorde nunca se separe da sílaba. Acordes após o fim da letra usam `position >= text.length`.
+
+As posições do catálogo inicial foram medidas por pixel nas partituras originais (partituras em fonte monoespaçada: índice exato; em fonte proporcional: letra sob o centro da primeira letra do acorde; folhas manuscritas: leitura estimada, ±1 caractere).
