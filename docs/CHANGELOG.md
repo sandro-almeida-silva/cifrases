@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.21.1](https://github.com/sandro-almeida-silva/cifrases/compare/v1.21.0...v1.21.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **offline:** corrigir service worker obsoleto e cadastrar catálogo inicial ([#82](https://github.com/sandro-almeida-silva/cifrases/issues/82), [#83](https://github.com/sandro-almeida-silva/cifrases/issues/83)) ([#84](https://github.com/sandro-almeida-silva/cifrases/issues/84)) ([418763b](https://github.com/sandro-almeida-silva/cifrases/commit/418763b914fb00f0863f84932b7c8df9e3d5174f))
+
 # [1.21.0](https://github.com/sandro-almeida-silva/cifrases/compare/v1.20.0...v1.21.0) (2026-10-11)
 
 
