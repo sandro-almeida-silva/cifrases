@@ -33,6 +33,7 @@ import { PlaylistsView } from "@/components/playlists/playlists-view";
 import { SongImportView, type ImportFields, type ImportValues } from "@/components/import/song-import-view";
 import { SongSections, sectionName } from "@/components/song/song-sections";
 import { Select } from "@/components/ui/select";
+import { detectFullscreenCapabilities, lockLandscape, resolveFullscreenStrategy, shouldSuggestLandscape, unlockOrientation } from "@/lib/fullscreen";
 import {
   cloneSong,
   createSongId,
@@ -1983,13 +1984,55 @@ function PlayerView({
     onNext?: () => void;
   };
 }) {
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [nativeFullscreen, setNativeFullscreen] = useState(false);
+  const [simulatedFullscreen, setSimulatedFullscreen] = useState(false);
+  const [portrait, setPortrait] = useState(false);
+  const [touch, setTouch] = useState(false);
+  const isFullscreen = nativeFullscreen || simulatedFullscreen;
 
   useEffect(() => {
-    const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const syncFullscreen = () => {
+      const active = Boolean(document.fullscreenElement);
+      setNativeFullscreen(active);
+      if (!active) unlockOrientation(screen);
+    };
     document.addEventListener("fullscreenchange", syncFullscreen);
-    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+      unlockOrientation(screen);
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    };
   }, []);
+
+  useEffect(() => {
+    const portraitQuery = window.matchMedia("(orientation: portrait)");
+    const touchQuery = window.matchMedia("(pointer: coarse)");
+    const sync = () => {
+      setPortrait(portraitQuery.matches);
+      setTouch(touchQuery.matches);
+    };
+    sync();
+    portraitQuery.addEventListener("change", sync);
+    touchQuery.addEventListener("change", sync);
+    return () => {
+      portraitQuery.removeEventListener("change", sync);
+      touchQuery.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!simulatedFullscreen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSimulatedFullscreen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [simulatedFullscreen]);
 
   useEffect(() => {
     if (!activeLineId || !playing || !preferences.autoScroll || autoScrollPaused) return;
@@ -2008,15 +2051,33 @@ function PlayerView({
   }[preferences.maxWidth];
 
   async function toggleFullscreen() {
-    if (document.fullscreenElement) {
-      await document.exitFullscreen();
-    } else {
-      await document.documentElement.requestFullscreen();
+    if (isFullscreen) {
+      setSimulatedFullscreen(false);
+      unlockOrientation(screen);
+      if (document.fullscreenElement) await document.exitFullscreen();
+      return;
     }
+    const strategy = resolveFullscreenStrategy(detectFullscreenCapabilities(document, screen));
+    if (strategy.mode === "native") {
+      try {
+        await document.documentElement.requestFullscreen();
+        if (strategy.lockLandscape) await lockLandscape(screen);
+        return;
+      } catch {
+        // Navegador recusou a tela cheia nativa: usa a simulada.
+      }
+    }
+    setSimulatedFullscreen(true);
   }
 
   return (
-    <section>
+    <section
+      data-fullscreen={isFullscreen ? "true" : undefined}
+      className={isFullscreen ? "fixed inset-0 z-50 h-dvh overflow-y-auto bg-background pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))]" : undefined}
+    >
+      {shouldSuggestLandscape({ fullscreen: isFullscreen, portrait, touch }) ? (
+        <p role="status" className="mb-3 rounded-2xl border border-brand/30 bg-brand/10 px-3 py-2 text-sm">Gire o aparelho para a horizontal para ler melhor em tela cheia.</p>
+      ) : null}
       <button type="button" className="inline-flex items-center gap-2 text-sm text-muted" onClick={onBack}><ArrowLeft size={15} /> Biblioteca</button>
       {playlistNav ? (
         <nav className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-surface px-3 py-2 text-sm" aria-label="Navegação do repertório">
