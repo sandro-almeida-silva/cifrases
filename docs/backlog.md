@@ -124,6 +124,8 @@ A lista deve evitar cores duplicadas entre labels canônicas.
 | #73 | operacao | aberta | Operação: corrigir falha do workflow Sync Issue Labels |
 | #82 | offline | concluída | Offline: corrigir service worker que serve HTML/JS/CSS obsoletos após deploy |
 | #83 | catalogo | concluída | Catálogo: cadastrar as 8 músicas iniciais do repertório litúrgico |
+| #85 | catalogo | concluída | Catálogo: revisar posição dos acordes sobre a letra conforme as partituras originais |
+| #86 | player | concluída | Player: alinhar cada acorde ao caractere exato da letra |
 
 ## Regras de organização
 

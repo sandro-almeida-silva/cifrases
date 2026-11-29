@@ -14,3 +14,8 @@ Feature: Catálogo inicial de músicas
     Given um service worker antigo com HTML em cache
     When o músico abre o Cifrases após um novo deploy
     Then a página carrega com estilo e a biblioteca é exibida
+
+  Scenario: cada acorde fica sobre a sílaba correta da partitura original
+    Given a música "A nossa oferta apresentamos" está aberta no player
+    Then em "libertar" o Dm fica sobre "li", o G sobre "ber" e o C sobre "tar"
+    And a posição de cada acorde coincide com o caractere da letra

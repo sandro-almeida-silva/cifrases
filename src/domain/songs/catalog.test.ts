@@ -81,6 +81,54 @@ describe("catalogSongs layout", () => {
   });
 });
 
+function charsUnder(slug: string, text: string) {
+  const song = catalogSongs.find((item) => item.slug === slug);
+  const line = song?.sections
+    .flatMap((section) => section.lines)
+    .find((item) => item.text === text);
+  return (line?.chords ?? []).map(
+    (chord) =>
+      `${chord.chord}@${text.slice(chord.position, chord.position + 1)}`,
+  );
+}
+
+describe("chord positions measured on the original sheets", () => {
+  it('puts Dm, G and C on the right syllables of "libertar"', () => {
+    const text = "E te pedimos vem senhor nos libertar";
+    const song = catalogSongs.find(
+      (item) => item.slug === "a-nossa-oferta-apresentamos",
+    );
+    const line = song?.sections
+      .flatMap((section) => section.lines)
+      .find((item) => item.text === text);
+    const chords = line?.chords ?? [];
+    // li-ber-tar começa no índice 28: l=28 i=29 b=30 e=31 r=32 t=33 a=34 r=35
+    expect(text.indexOf("libertar")).toBe(28);
+    expect(
+      chords.slice(-3).map((chord) => [chord.chord, chord.position]),
+    ).toEqual([
+      ["Dm", 28], // "li"
+      ["G", 32], // "ber"
+      ["C", 35], // "tar"
+    ]);
+  });
+
+  it("keeps the measured characters of the Ofertório first line", () => {
+    expect(
+      charsUnder(
+        "a-nossa-oferta-apresentamos",
+        "A nossa oferta apresentamos no altar",
+      ),
+    ).toEqual(["C@A", "Em@f", "G@t", "Am@t"]);
+  });
+
+  it("keeps the measured characters of the Dai-nos a Paz Cordeiro lines", () => {
+    expect(charsUnder("dai-nos-a-paz", "Dai-nos a paz, dai-nos a paz")).toEqual(
+      ["Gm@i", "F/A@p", "C@i", "F/A@o", "Bb@a"],
+    );
+  });
+});
+
 describe("seedCatalog", () => {
   it("adds missing catalog songs to an empty library", () => {
     const result = seedCatalog([], []);
