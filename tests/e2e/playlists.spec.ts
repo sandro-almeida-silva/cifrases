@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { disableCatalogSeed } from "./helpers";
 
 function song(id: string, title: string) {
   return {
@@ -19,6 +20,7 @@ async function openPlaylists(page: Page, projectName: string) {
 
 test.describe("Repertórios", () => {
   test.beforeEach(async ({ page }, testInfo) => {
+    await disableCatalogSeed(page);
     await page.addInitScript((songs) => {
       if (!localStorage.getItem("cifrases:songs:v1")) {
         localStorage.setItem("cifrases:songs:v1", JSON.stringify(songs));

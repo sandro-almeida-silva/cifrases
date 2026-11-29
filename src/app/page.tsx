@@ -53,6 +53,7 @@ import {
   uniqueSlug,
   type LibraryState,
 } from "@/domain/songs/repository";
+import { loadSeededIds, saveSeededIds, seedCatalog } from "@/domain/songs/catalog";
 import { type PlanEntry, buildPlan, parseSongList, planSongIds, resolveEntry } from "@/domain/songs/playlist-import";
 import { type ChordSheetDraft, songFromChordSheet } from "@/domain/songs/chord-sheet";
 import {
@@ -212,7 +213,13 @@ export default function HomePage() {
   useEffect(() => {
     try {
       setLibraryStatus("loading");
-      const stored = loadSongs();
+      const seeded = seedCatalog(loadSongs(), loadSeededIds());
+      const stored = seeded.songs;
+      if (seeded.changed) {
+        // Persistir as músicas antes dos ids: o Strict Mode executa o efeito duas vezes.
+        saveSongs(seeded.songs);
+        saveSeededIds(seeded.seededIds);
+      }
       const storedLibrary = loadLibraryState();
       setSongs(stored);
       setLibrary(storedLibrary);

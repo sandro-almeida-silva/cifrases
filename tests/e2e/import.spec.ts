@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { disableCatalogSeed } from "./helpers";
 
 const cifra = ["[Refrão]", "C        G", "Cante comigo agora", "Am       F", "Toda a vida"].join("\n");
 
 test.describe("Importação de cifra colada", () => {
   test.beforeEach(async ({ page }) => {
+    await disableCatalogSeed(page);
     await page.addInitScript(() => {
       localStorage.setItem("cifrases:songs:v1", "[]");
     });
