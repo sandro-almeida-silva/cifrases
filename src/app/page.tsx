@@ -2090,7 +2090,7 @@ function PlayerView({
             <button type="button" className="grid size-10 place-items-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur" onClick={toggleFullscreen} aria-label="Sair da tela cheia"><X size={18} /></button>
           </div>
           {controlsOpen ? (
-            <div role="group" aria-label="Controles da tela cheia" className="flex max-w-[min(22rem,90vw)] flex-wrap justify-end gap-2 rounded-2xl border border-white/20 bg-black/75 p-2 backdrop-blur">
+            <fieldset aria-label="Controles da tela cheia" className="m-0 flex min-w-0 max-w-[min(22rem,90vw)] flex-wrap justify-end gap-2 rounded-2xl border border-white/20 bg-black/75 p-2 backdrop-blur">
               <button type="button" className="rounded-xl border border-white/20 px-3 py-2 text-sm text-white" onClick={() => onPreferences({ fontScale: Math.max(0.8, preferences.fontScale - 0.1) })}>A−</button>
               <button type="button" className="rounded-xl border border-white/20 px-3 py-2 text-sm text-white" onClick={() => onPreferences({ fontScale: Math.min(1.6, preferences.fontScale + 0.1) })}>A+</button>
               <button type="button" className="rounded-xl bg-brand px-3 py-2 text-sm text-white" onClick={() => onTranspose(transpose - 1)}>− ½</button>
@@ -2099,7 +2099,7 @@ function PlayerView({
               <button type="button" className="rounded-xl border border-white/20 px-3 py-2 text-sm text-white" onClick={() => (preferences.autoScroll ? onToggleAutoScrollPaused() : onPreferences({ autoScroll: true }))}>
                 {preferences.autoScroll ? (autoScrollPaused ? "Retomar rolagem" : "Pausar rolagem") : "Ativar rolagem"}
               </button>
-            </div>
+            </fieldset>
           ) : null}
         </div>
       ) : null}
