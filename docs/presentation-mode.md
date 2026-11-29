@@ -67,7 +67,9 @@ Testes: `src/lib/fullscreen.test.ts` (estratégia) e `tests/e2e/fullscreen.spec.
 Em tela cheia (nativa ou simulada) o player mostra **somente a música**:
 
 - ficam ocultos, sem desmontar (o áudio não é interrompido): botão Biblioteca, navegação do repertório, título/artista/ações, barra de ajustes, barra de áudio, cards de sincronização e rolagem automática e navegação entre seções;
-- a letra ocupa 100% da largura e da altura úteis (sem borda, sem raio, padding mínimo com safe-area; o limite de **Largura** é ignorado), com espaçamento compacto e fonte base 25% maior (`FULLSCREEN_FONT_BOOST`); **A−/A+** continuam valendo;
+- a letra usa a altura útil inteira (sem borda, sem raio, padding mínimo com safe-area; o limite de **Largura** é ignorado), com espaçamento compacto e fonte base 25% maior (`FULLSCREEN_FONT_BOOST`); **A−/A+** continuam valendo;
+- o bloco da música fica **centralizado** na tela (#95): na horizontal, com a largura da linha mais larga, e na vertical quando a música cabe na tela. As linhas continuam alinhadas à esquerda dentro do bloco, para a cifra seguir legível sobre a letra; linhas mais largas que a tela rolam na horizontal;
+- a página declara `viewport-fit=cover` (`src/app/layout.tsx`): em aparelhos com recorte (notch/câmera) o conteúdo ocupa também essa área, protegido por `env(safe-area-inset-*)` (no `body` e na tela cheia);
 - controles flutuantes: **Sair da tela cheia** (sempre visível) e **Controles**, que abre um painel com A−/A+, −½/Original/+½ e Pausar/Retomar rolagem. O painel fica fechado por padrão;
 - rolagem automática, linha ativa e áudio continuam funcionando;
 - o aviso "Gire o aparelho" é uma etiqueta pequena na base da tela.

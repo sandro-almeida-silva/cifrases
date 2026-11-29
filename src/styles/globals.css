@@ -7,6 +7,12 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Com viewport-fit=cover o conteúdo não pode ficar sob o recorte lateral da tela (#95). */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
 :root {
   --background: #080a0d;
   --foreground: #f7f8fa;

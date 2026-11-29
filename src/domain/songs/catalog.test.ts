@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { catalogSongs, parseInlineChords, seedCatalog } from "./catalog";
+import {
+  appendCatalogBackups,
+  CATALOG_REVISION,
+  catalogSongs,
+  parseInlineChords,
+  seedCatalog,
+} from "./catalog";
 import { isSong } from "./repository";
 import type { Song } from "./types";
 
@@ -159,5 +165,93 @@ describe("seedCatalog", () => {
     );
     expect(result.songs.some((song) => song.id === "mine")).toBe(true);
     expect(result.songs).toHaveLength(9);
+  });
+});
+
+describe("catalog revision (#94)", () => {
+  const current = catalogSongs[0] as Song;
+
+  it("stamps every catalog song with the current revision", () => {
+    expect(
+      catalogSongs.every((song) => song.catalogRevision === CATALOG_REVISION),
+    ).toBe(true);
+  });
+
+  it("replaces a stale copy (no revision) and reports the previous version", () => {
+    const { catalogRevision: _revision, ...legacy } = current;
+    const stale = {
+      ...legacy,
+      sections: [{ id: "old", type: "verse", lines: [{ id: "l", text: "antiga", chords: [] }] }],
+    } as Song;
+    const result = seedCatalog([stale], catalogSongs.map((song) => song.id));
+    const updated = result.songs.find((song) => song.id === current.id);
+    expect(updated?.sections).toEqual(current.sections);
+    expect(updated?.catalogRevision).toBe(CATALOG_REVISION);
+    expect(result.replaced).toEqual([stale]);
+    expect(result.changed).toBe(true);
+  });
+
+  it("replaces a copy from an older revision", () => {
+    const older = { ...current, catalogRevision: CATALOG_REVISION - 1, title: "Antiga" };
+    const result = seedCatalog([older], catalogSongs.map((song) => song.id));
+    expect(result.songs.find((song) => song.id === current.id)?.title).toBe(current.title);
+    expect(result.replaced).toHaveLength(1);
+  });
+
+  it("keeps a copy the user customized", () => {
+    const { catalogRevision: _revision, ...legacy } = current;
+    const mine = { ...legacy, title: "Minha versão", catalogCustomized: true } as Song;
+    const result = seedCatalog([mine], catalogSongs.map((song) => song.id));
+    expect(result.songs.find((song) => song.id === current.id)?.title).toBe("Minha versão");
+    expect(result.replaced).toHaveLength(0);
+  });
+
+  it("does not touch a copy that is already on the current revision", () => {
+    const result = seedCatalog([current], catalogSongs.map((song) => song.id));
+    expect(result.songs[0]).toBe(current);
+    expect(result.replaced).toHaveLength(0);
+    expect(result.changed).toBe(false);
+  });
+
+  it("does not recreate a deleted song and leaves the user's songs alone", () => {
+    const mine = { id: "mine", slug: "mine", title: "Minha", sections: [] } as Song;
+    const ids = catalogSongs.map((song) => song.id);
+    const result = seedCatalog([mine], ids);
+    expect(result.songs).toEqual([mine]);
+    expect(result.replaced).toHaveLength(0);
+  });
+
+  it("is idempotent after an upgrade", () => {
+    const { catalogRevision: _revision, ...legacy } = current;
+    const ids = catalogSongs.map((song) => song.id);
+    const first = seedCatalog([legacy as Song], ids);
+    const second = seedCatalog(first.songs, first.seededIds);
+    expect(second.changed).toBe(false);
+    expect(second.replaced).toHaveLength(0);
+  });
+
+  it("does not leak the catalog object into the library (copies on replace)", () => {
+    const { catalogRevision: _revision, ...legacy } = current;
+    const result = seedCatalog([legacy as Song], catalogSongs.map((song) => song.id));
+    expect(result.songs[0]).not.toBe(current);
+  });
+});
+
+describe("appendCatalogBackups", () => {
+  it("appends replaced songs with a timestamp and keeps the newest 20", () => {
+    const base = Array.from({ length: 20 }, (_, index) => ({
+      replacedAt: `2026-01-${String(index + 1).padStart(2, "0")}`,
+      song: { id: `s${index}`, slug: `s${index}`, title: "x", sections: [] } as Song,
+    }));
+    const added = { id: "new", slug: "new", title: "n", sections: [] } as Song;
+    const next = appendCatalogBackups(base, [added], "2026-11-29T00:00:00.000Z");
+    expect(next).toHaveLength(20);
+    expect(next[next.length - 1]).toEqual({ replacedAt: "2026-11-29T00:00:00.000Z", song: added });
+    expect(next[0]?.song.id).toBe("s1");
+  });
+
+  it("returns the same list when nothing was replaced", () => {
+    const base = [{ replacedAt: "x", song: { id: "a", slug: "a", title: "a", sections: [] } as Song }];
+    expect(appendCatalogBackups(base, [], "now")).toBe(base);
   });
 });

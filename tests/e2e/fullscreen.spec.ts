@@ -163,7 +163,7 @@ test.describe("Tela cheia do player (#89)", () => {
       .toContain("unlock");
   });
 
-  test("em tela cheia mostra somente a música e usa toda a largura (#91)", async ({ page }, testInfo) => {
+  test("em tela cheia mostra somente a música (#91)", async ({ page }, testInfo) => {
     await page.addInitScript(() => {
       Object.defineProperty(document, "fullscreenEnabled", { value: false, configurable: true });
     });
@@ -186,15 +186,41 @@ test.describe("Tela cheia do player (#89)", () => {
     await expect(page.getByRole("button", { name: "Controles" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Sair da tela cheia" })).toBeVisible();
 
-    // A letra usa praticamente toda a largura da viewport.
+    // O bloco da música fica dentro da viewport (a centralização é testada à parte).
     const viewport = page.viewportSize();
     const lineBox = await page.locator("[data-player-line-id]").first().boundingBox();
-    expect(lineBox?.width ?? 0).toBeGreaterThanOrEqual((viewport?.width ?? 0) - 40);
+    expect(lineBox?.x ?? -1).toBeGreaterThanOrEqual(0);
+    expect((lineBox?.x ?? 0) + (lineBox?.width ?? 0)).toBeLessThanOrEqual(viewport?.width ?? 0);
 
     // Sair restaura a interface completa.
     await page.getByRole("button", { name: "Sair da tela cheia" }).click();
     await expect(page.getByRole("heading", { name: "Canção Tela Cheia" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Alto contraste" })).toBeVisible();
+  });
+
+  test("centraliza o bloco da música na tela em tela cheia (#95)", async ({ page }, testInfo) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(document, "fullscreenEnabled", { value: false, configurable: true });
+    });
+    await openPlayer(page, testInfo);
+    await page.getByRole("button", { name: "Entrar em tela cheia" }).click();
+
+    const viewport = page.viewportSize();
+    const block = await page.locator("[data-song-block]").boundingBox();
+    expect(block).not.toBeNull();
+    const left = block?.x ?? 0;
+    const right = (viewport?.width ?? 0) - left - (block?.width ?? 0);
+    // Margens esquerda e direita iguais (±2px).
+    expect(Math.abs(left - right)).toBeLessThanOrEqual(2);
+    // Música curta: centralizada também na vertical (±4px).
+    const top = block?.y ?? 0;
+    const bottom = (viewport?.height ?? 0) - top - (block?.height ?? 0);
+    expect(Math.abs(top - bottom)).toBeLessThanOrEqual(4);
+  });
+
+  test("a página usa a área do recorte da tela (viewport-fit=cover) (#95)", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /viewport-fit=cover/);
   });
 
   test("painel de controles ajusta fonte e transposição sem sair da tela cheia (#91)", async ({ page }, testInfo) => {

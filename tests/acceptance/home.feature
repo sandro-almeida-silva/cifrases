@@ -50,3 +50,16 @@ Feature: Biblioteca musical
     And o aparelho substitui a fonte monoespaçada por uma proporcional
     When o músico abre o player
     Then cada acorde deve ficar sobre o caractere indicado na posição
+
+  Scenario: catálogo corrigido chega ao aparelho que já tinha a música
+    Given o aparelho tem uma cópia antiga de uma música do catálogo
+    When o músico abre a biblioteca
+    Then a cópia deve ser substituída pela versão corrigida do catálogo
+    And a versão anterior deve ser guardada em backup
+    But uma cópia editada pelo músico não deve ser alterada
+
+  Scenario: música centralizada na tela cheia
+    Given o músico está tocando uma música
+    When o músico entra em tela cheia
+    Then o bloco da música deve ficar centralizado na tela
+    And a página deve usar a área do recorte da tela
