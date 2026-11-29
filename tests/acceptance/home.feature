@@ -31,3 +31,22 @@ Feature: Biblioteca musical
     Given o aparelho é de toque e está em retrato
     And o músico está tocando uma música em tela cheia
     Then o player deve pedir para girar o aparelho para a horizontal
+
+  Scenario: tela cheia mostra somente a música
+    Given o músico está tocando uma música
+    When o músico entra em tela cheia
+    Then somente a letra e a cifra devem aparecer com os botões Controles e Sair da tela cheia
+    And a letra deve usar toda a largura da tela
+    And o áudio não deve ser interrompido
+
+  Scenario: ajustar fonte e tom sem sair da tela cheia
+    Given o músico está em tela cheia
+    When o músico abre Controles e aumenta a fonte e sobe meio tom
+    Then a letra deve crescer e os acordes devem ser transpostos
+    And a tela cheia deve continuar ativa
+
+  Scenario: acorde acompanha a letra em qualquer fonte
+    Given uma música com letras acentuadas
+    And o aparelho substitui a fonte monoespaçada por uma proporcional
+    When o músico abre o player
+    Then cada acorde deve ficar sobre o caractere indicado na posição

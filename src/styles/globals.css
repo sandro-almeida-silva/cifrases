@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Impede o navegador (iOS em paisagem, Android com font boosting) de inflar o
+   texto do player e deslocar as cifras em relação às sílabas (#92). */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 :root {
   --background: #080a0d;
   --foreground: #f7f8fa;

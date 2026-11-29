@@ -63,11 +63,11 @@ test.describe("Cifrases", () => {
     await expect(page.getByText("A música começa quando o tempo encontra a letra.")).toBeVisible();
     await expect(page.getByRole("button", { name: "1. Introdução" })).toBeVisible();
     await expect(page.getByRole("button", { name: "2. Verso" })).toBeVisible();
-    await expect(page.locator(".text-chord").filter({ hasText: "G" }).first()).toBeVisible();
+    await expect(page.locator('[data-chord="G"]').first()).toBeVisible();
     await page.getByRole("button", { name: "2. Verso" }).click();
     await expect(page.getByText("Cada acorde abre espaço para a próxima frase.")).toBeVisible();
     await page.getByRole("button", { name: "+ ½" }).click();
-    await expect(page.locator(".text-chord").filter({ hasText: "G#" }).first()).toBeVisible();
+    await expect(page.locator('[data-chord="G#"]').first()).toBeVisible();
     await page.getByRole("button", { name: "Original" }).click();
     await expect(page.getByText("G", { exact: true }).first()).toBeVisible();
 

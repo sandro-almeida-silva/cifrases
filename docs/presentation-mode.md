@@ -61,3 +61,13 @@ Regras:
 Limitação: o iOS não permite travar a orientação nem usar a Fullscreen API em páginas; ali o usuário precisa girar o aparelho manualmente (por isso o aviso).
 
 Testes: `src/lib/fullscreen.test.ts` (estratégia) e `tests/e2e/fullscreen.spec.ts` (cenários em `tests/acceptance/home.feature`).
+
+### Conteúdo em tela cheia (#91)
+
+Em tela cheia (nativa ou simulada) o player mostra **somente a música**:
+
+- ficam ocultos, sem desmontar (o áudio não é interrompido): botão Biblioteca, navegação do repertório, título/artista/ações, barra de ajustes, barra de áudio, cards de sincronização e rolagem automática e navegação entre seções;
+- a letra ocupa 100% da largura e da altura úteis (sem borda, sem raio, padding mínimo com safe-area; o limite de **Largura** é ignorado), com espaçamento compacto e fonte base 25% maior (`FULLSCREEN_FONT_BOOST`); **A−/A+** continuam valendo;
+- controles flutuantes: **Sair da tela cheia** (sempre visível) e **Controles**, que abre um painel com A−/A+, −½/Original/+½ e Pausar/Retomar rolagem. O painel fica fechado por padrão;
+- rolagem automática, linha ativa e áudio continuam funcionando;
+- o aviso "Gire o aparelho" é uma etiqueta pequena na base da tela.
