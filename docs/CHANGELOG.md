@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.22.2](https://github.com/sandro-almeida-silva/cifrases/compare/v1.22.1...v1.22.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **catalogo): atualizar músicas semeadas; feat(player:** tela cheia centralizada ([#94](https://github.com/sandro-almeida-silva/cifrases/issues/94), [#95](https://github.com/sandro-almeida-silva/cifrases/issues/95)) ([#96](https://github.com/sandro-almeida-silva/cifrases/issues/96)) ([febfe1d](https://github.com/sandro-almeida-silva/cifrases/commit/febfe1dd996bd480eeecb011bc37d54593d7b151)), closes [#82](https://github.com/sandro-almeida-silva/cifrases/issues/82) [#83](https://github.com/sandro-almeida-silva/cifrases/issues/83) [#86](https://github.com/sandro-almeida-silva/cifrases/issues/86) [#85](https://github.com/sandro-almeida-silva/cifrases/issues/85) [#88](https://github.com/sandro-almeida-silva/cifrases/issues/88) [#89](https://github.com/sandro-almeida-silva/cifrases/issues/89) [#91](https://github.com/sandro-almeida-silva/cifrases/issues/91) [#92](https://github.com/sandro-almeida-silva/cifrases/issues/92) [#91](https://github.com/sandro-almeida-silva/cifrases/issues/91) [#92](https://github.com/sandro-almeida-silva/cifrases/issues/92) [#91](https://github.com/sandro-almeida-silva/cifrases/issues/91) [#83](https://github.com/sandro-almeida-silva/cifrases/issues/83) [85/#86](https://github.com/sandro-almeida-silva/cifrases/issues/86)
+
 ## [1.22.1](https://github.com/sandro-almeida-silva/cifrases/compare/v1.22.0...v1.22.1) (2026-11-29)
 
 
