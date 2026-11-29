@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.21.2](https://github.com/sandro-almeida-silva/cifrases/compare/v1.21.1...v1.21.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **catalogo:** posicionar cada acorde na sílaba exata da partitura ([#85](https://github.com/sandro-almeida-silva/cifrases/issues/85), [#86](https://github.com/sandro-almeida-silva/cifrases/issues/86), [#88](https://github.com/sandro-almeida-silva/cifrases/issues/88)) ([#87](https://github.com/sandro-almeida-silva/cifrases/issues/87)) ([590fb76](https://github.com/sandro-almeida-silva/cifrases/commit/590fb76362262089fbf004083927c838d7619ebf)), closes [#82](https://github.com/sandro-almeida-silva/cifrases/issues/82) [#83](https://github.com/sandro-almeida-silva/cifrases/issues/83)
+
 ## [1.21.1](https://github.com/sandro-almeida-silva/cifrases/compare/v1.21.0...v1.21.1) (2026-11-29)
 
 
