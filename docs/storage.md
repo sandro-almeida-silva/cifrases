@@ -50,3 +50,11 @@ Caso o projeto avance para bucket externo ou CDN privada, reservar estas variáv
 ## Observação
 
 A estrutura acima mantém o projeto pronto para evoluir para storage externo sem romper o formato atual de dados.
+
+## Catálogo inicial (semente)
+
+`src/domain/songs/catalog.ts` versiona as músicas iniciais (#83). Na primeira carga, `seedCatalog` adiciona à biblioteca local as músicas ainda não semeadas. Os ids semeados ficam em `cifrases:catalog-seed:v1`: músicas excluídas pelo usuário não são recriadas e músicas existentes nunca são sobrescritas. As músicas são persistidas antes dos ids (o Strict Mode executa o efeito duas vezes).
+
+## Service worker
+
+`public/sw.js` (#82) usa network-first para HTML e demais recursos e cache-first apenas para `/_next/static/*` (assets com hash). O cache é versionado (`cifrases-v2`) e a ativação remove caches antigos. Ao alterar a estratégia, incremente a versão do cache.

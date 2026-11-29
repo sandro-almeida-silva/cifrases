@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { disableCatalogSeed } from "./helpers";
 
 const seededSong = {
   id: "e2e-song",
@@ -41,6 +42,7 @@ const seededSong = {
 
 test.describe("Cifrases", () => {
   test.beforeEach(async ({ page }) => {
+    await disableCatalogSeed(page);
     await page.addInitScript((song) => {
       if (!localStorage.getItem("cifrases:songs:v1")) {
         localStorage.setItem("cifrases:songs:v1", JSON.stringify([song]));
@@ -561,6 +563,7 @@ test.describe("Cifrases", () => {
 });
 
   test("controls synchronized auto-scroll without taking over manual reading", async ({ page }, testInfo) => {
+    await disableCatalogSeed(page);
     await page.addInitScript((song) => {
       window.localStorage.setItem("cifrases:songs:v1", JSON.stringify([song]));
     }, seededSong);

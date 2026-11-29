@@ -122,6 +122,8 @@ A lista deve evitar cores duplicadas entre labels canônicas.
 | #70 | importacao | concluída | Importação: tela de revisão do rascunho antes de salvar |
 | #71 | biblioteca | concluída | Biblioteca: importar repertório em lote a partir de lista de músicas |
 | #73 | operacao | aberta | Operação: corrigir falha do workflow Sync Issue Labels |
+| #82 | offline | concluída | Offline: corrigir service worker que serve HTML/JS/CSS obsoletos após deploy |
+| #83 | catalogo | concluída | Catálogo: cadastrar as 8 músicas iniciais do repertório litúrgico |
 
 ## Regras de organização
 
