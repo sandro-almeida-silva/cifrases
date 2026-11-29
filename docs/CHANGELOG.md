@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.22.0](https://github.com/sandro-almeida-silva/cifrases/compare/v1.21.2...v1.22.0) (2026-11-29)
+
+
+### Features
+
+* **player:** tela cheia em celular/tablet com paisagem forçada ([#89](https://github.com/sandro-almeida-silva/cifrases/issues/89)) ([#90](https://github.com/sandro-almeida-silva/cifrases/issues/90)) ([11a5971](https://github.com/sandro-almeida-silva/cifrases/commit/11a59714d70e26d71949948be5736d5cd91d9ba3)), closes [#82](https://github.com/sandro-almeida-silva/cifrases/issues/82) [#83](https://github.com/sandro-almeida-silva/cifrases/issues/83) [#86](https://github.com/sandro-almeida-silva/cifrases/issues/86) [#85](https://github.com/sandro-almeida-silva/cifrases/issues/85) [#88](https://github.com/sandro-almeida-silva/cifrases/issues/88)
+
 ## [1.21.2](https://github.com/sandro-almeida-silva/cifrases/compare/v1.21.1...v1.21.2) (2026-11-29)
 
 
