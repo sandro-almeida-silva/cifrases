@@ -16,6 +16,9 @@ export const viewport: Viewport = {
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
+  // Usa a área do recorte da tela (notch/câmera) em tela cheia; as áreas seguras
+  // protegem o conteúdo (#95).
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

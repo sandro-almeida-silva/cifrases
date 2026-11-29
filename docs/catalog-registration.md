@@ -38,3 +38,13 @@ Dicas aprendidas:
 ## Fontes da internet
 
 Cifras de sites/PDFs de terceiros são conteúdo protegido: usar só como **referência** (tom, acordes, posição) para conferir a partitura do usuário, sem copiar letras que ele não forneceu e sem trocar o tom. Se o ambiente não alcançar o host (rede restrita), pedir ao usuário uma foto melhor ou o texto digitado.
+
+## Atualização nos aparelhos (obrigatório) — #94
+
+As músicas do catálogo são copiadas para o `localStorage` de cada aparelho na primeira abertura. `seedCatalog` **só substitui essa cópia quando `CATALOG_REVISION` (em `src/domain/songs/catalog.ts`) é maior que o `catalogRevision` gravado na cópia**. Por isso:
+
+1. **Toda vez que a letra ou os acordes de qualquer música do catálogo mudarem, incremente `CATALOG_REVISION`.** Sem isso, as correções não chegam a quem já tem a música (foi o que manteve acordes fora da sílaba em celulares mesmo depois de #85/#86).
+2. A versão anterior é guardada em `cifrases:catalog-backups:v1` (as 20 mais recentes) antes de ser substituída.
+3. Cópias que o usuário editou no editor (`catalogCustomized`) e músicas do próprio usuário nunca são alteradas.
+4. Músicas excluídas pelo usuário não são recriadas.
+5. Teste em `catalog.test.ts` (revisão) e E2E `tests/e2e/catalog-upgrade.spec.ts` cobrem o fluxo.

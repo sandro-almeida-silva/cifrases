@@ -54,7 +54,7 @@ import {
   uniqueSlug,
   type LibraryState,
 } from "@/domain/songs/repository";
-import { loadSeededIds, saveSeededIds, seedCatalog } from "@/domain/songs/catalog";
+import { appendCatalogBackups, loadCatalogBackups, loadSeededIds, saveCatalogBackups, saveSeededIds, seedCatalog } from "@/domain/songs/catalog";
 import { type PlanEntry, buildPlan, parseSongList, planSongIds, resolveEntry } from "@/domain/songs/playlist-import";
 import { type ChordSheetDraft, songFromChordSheet } from "@/domain/songs/chord-sheet";
 import {
@@ -217,6 +217,10 @@ export default function HomePage() {
       const seeded = seedCatalog(loadSongs(), loadSeededIds());
       const stored = seeded.songs;
       if (seeded.changed) {
+        // Guardar as cópias antigas antes de substituí-las (#94).
+        if (seeded.replaced.length > 0) {
+          saveCatalogBackups(appendCatalogBackups(loadCatalogBackups(), seeded.replaced, new Date().toISOString()));
+        }
         // Persistir as músicas antes dos ids: o Strict Mode executa o efeito duas vezes.
         saveSongs(seeded.songs);
         saveSeededIds(seeded.seededIds);
@@ -502,7 +506,9 @@ export default function HomePage() {
       suffix += 1;
     }
 
-    const next = { ...draft, title: draft.title.trim(), slug: generatedSlug };
+    // Edição do usuário em música do catálogo: o catálogo não a substitui mais (#94).
+    const customized = draftDirty && draft.catalogRevision !== undefined ? { catalogCustomized: true } : {};
+    const next = { ...draft, ...customized, title: draft.title.trim(), slug: generatedSlug };
     setSongs((state) => {
       const exists = state.some((item) => item.id === next.id);
       return exists ? state.map((item) => (item.id === next.id ? next : item)) : [next, ...state];
@@ -2211,19 +2217,22 @@ function PlayerView({
 
       </div>
 
-      <div
-        className={isFullscreen ? `w-full space-y-4 ${preferences.highContrast ? "bg-black text-white" : ""}` : `mx-auto mt-6 w-full ${maxWidthClass} space-y-8 rounded-3xl border p-5 sm:p-8 ${preferences.highContrast ? "border-white/40 bg-black text-white" : "border-white/10 bg-surface"}`}
-        style={{ fontSize: `${preferences.fontScale * (isFullscreen ? FULLSCREEN_FONT_BOOST : 1)}rem` }}
-      >
-        <SongSections
-          sections={song.sections}
-          transpose={transpose}
-          lineSpacing={preferences.lineSpacing}
-          highContrast={preferences.highContrast}
-          activeLineId={activeLineId}
-          idPrefix="player-section-"
-          compact={isFullscreen}
-        />
+      <div className={isFullscreen ? "flex min-h-full flex-col justify-center" : undefined}>
+        <div
+          data-song-block
+          className={isFullscreen ? `w-fit min-w-[min(100%,24rem)] max-w-full space-y-4 self-center ${preferences.highContrast ? "bg-black text-white" : ""}` : `mx-auto mt-6 w-full ${maxWidthClass} space-y-8 rounded-3xl border p-5 sm:p-8 ${preferences.highContrast ? "border-white/40 bg-black text-white" : "border-white/10 bg-surface"}`}
+          style={{ fontSize: `${preferences.fontScale * (isFullscreen ? FULLSCREEN_FONT_BOOST : 1)}rem` }}
+        >
+          <SongSections
+            sections={song.sections}
+            transpose={transpose}
+            lineSpacing={preferences.lineSpacing}
+            highContrast={preferences.highContrast}
+            activeLineId={activeLineId}
+            idPrefix="player-section-"
+            compact={isFullscreen}
+          />
+        </div>
       </div>
     </section>
   );

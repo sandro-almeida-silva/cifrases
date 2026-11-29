@@ -14,6 +14,14 @@ import type {
  */
 
 export const CATALOG_SEED_STORAGE_KEY = "cifrases:catalog-seed:v1";
+export const CATALOG_BACKUP_STORAGE_KEY = "cifrases:catalog-backups:v1";
+
+/**
+ * Revisão do conteúdo do catálogo. **Incremente sempre que a letra ou os
+ * acordes de qualquer música do catálogo mudarem**: as cópias já gravadas nos
+ * aparelhos com revisão menor são substituídas pela versão atual (#94).
+ */
+export const CATALOG_REVISION = 2;
 
 export function parseInlineChords(source: string): {
   text: string;
@@ -88,6 +96,7 @@ function defineSong(params: {
   const { sections, ...rest } = params;
   return {
     ...rest,
+    catalogRevision: CATALOG_REVISION,
     sections: sections.map((section, index) =>
       buildSection(params.id, index, section),
     ),
@@ -468,13 +477,25 @@ export const catalogSongs: Song[] = [
 export type CatalogSeedResult = {
   songs: Song[];
   seededIds: string[];
+  /** Cópias antigas substituídas pela versão atual do catálogo (para backup). */
+  replaced: Song[];
   changed: boolean;
 };
 
+function cloneCatalogSong(song: Song): Song {
+  return JSON.parse(JSON.stringify(song)) as Song;
+}
+
 /**
- * Adiciona à biblioteca as músicas do catálogo que ainda não foram semeadas.
- * Músicas já semeadas (mesmo que o usuário as tenha excluído) não são recriadas
- * e músicas existentes nunca são sobrescritas.
+ * Sincroniza a biblioteca com o catálogo.
+ *
+ * - Adiciona as músicas do catálogo que ainda não foram semeadas. Músicas já
+ *   semeadas e excluídas pelo usuário não são recriadas.
+ * - Substitui a cópia de uma música do catálogo cuja revisão é anterior à do
+ *   catálogo (cópias sem `catalogRevision` contam como revisão 0), para que as
+ *   correções de letra e de acordes cheguem aos aparelhos que já a tinham.
+ *   Cópias editadas pelo usuário (`catalogCustomized`) e músicas do usuário
+ *   nunca são alteradas. A versão anterior é devolvida em `replaced`.
  */
 export function seedCatalog(
   existing: Song[],
@@ -482,8 +503,19 @@ export function seedCatalog(
   catalog: Song[] = catalogSongs,
 ): CatalogSeedResult {
   const known = new Set(seededIds);
-  const present = new Set(existing.map((song) => song.id));
-  const slugs = new Set(existing.map((song) => song.slug));
+  const catalogById = new Map(catalog.map((song) => [song.id, song]));
+  const replaced: Song[] = [];
+
+  let songs = existing.map((song) => {
+    const latest = catalogById.get(song.id);
+    if (!latest || song.catalogCustomized) return song;
+    if ((song.catalogRevision ?? 0) >= (latest.catalogRevision ?? 0)) return song;
+    replaced.push(song);
+    return cloneCatalogSong(latest);
+  });
+
+  const present = new Set(songs.map((song) => song.id));
+  const slugs = new Set(songs.map((song) => song.slug));
   const added: Song[] = [];
   const nextSeeded = [...seededIds];
 
@@ -491,14 +523,58 @@ export function seedCatalog(
     if (known.has(song.id)) continue;
     nextSeeded.push(song.id);
     if (present.has(song.id) || slugs.has(song.slug)) continue;
-    added.push(JSON.parse(JSON.stringify(song)) as Song);
+    added.push(cloneCatalogSong(song));
   }
 
+  if (added.length) songs = [...songs, ...added];
+
   return {
-    songs: added.length ? [...existing, ...added] : existing,
+    songs: added.length || replaced.length ? songs : existing,
     seededIds: nextSeeded,
-    changed: nextSeeded.length !== seededIds.length,
+    replaced,
+    changed: nextSeeded.length !== seededIds.length || replaced.length > 0,
   };
+}
+
+export type CatalogBackup = { replacedAt: string; song: Song };
+
+const MAX_CATALOG_BACKUPS = 20;
+
+/** Acrescenta cópias substituídas ao backup, mantendo as 20 mais recentes. */
+export function appendCatalogBackups(
+  current: CatalogBackup[],
+  replaced: Song[],
+  replacedAt: string,
+): CatalogBackup[] {
+  if (replaced.length === 0) return current;
+  return [
+    ...current,
+    ...replaced.map((song) => ({ replacedAt, song })),
+  ].slice(-MAX_CATALOG_BACKUPS);
+}
+
+export function loadCatalogBackups(): CatalogBackup[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const parsed: unknown = JSON.parse(
+      window.localStorage.getItem(CATALOG_BACKUP_STORAGE_KEY) ?? "[]",
+    );
+    return Array.isArray(parsed) ? (parsed as CatalogBackup[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCatalogBackups(backups: CatalogBackup[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      CATALOG_BACKUP_STORAGE_KEY,
+      JSON.stringify(backups),
+    );
+  } catch {
+    // Backup é melhor esforço: cota cheia não impede a atualização.
+  }
 }
 
 export function loadSeededIds(): string[] {

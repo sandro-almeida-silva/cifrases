@@ -86,4 +86,8 @@ export type Song = {
   media?: SongMedia;
   timeline?: SongTimeline;
   ocr?: SongOcrMetadata;
+  /** Revisão do catálogo de onde esta cópia veio (ausente = cópia anterior às revisões). */
+  catalogRevision?: number;
+  /** O usuário editou a cópia: o catálogo não a substitui mais. */
+  catalogCustomized?: boolean;
 };
