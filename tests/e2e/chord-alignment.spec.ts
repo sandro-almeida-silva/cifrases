@@ -74,7 +74,6 @@ test.describe("Alinhamento dos acordes no player", () => {
 
     await page.goto("/");
     await page.getByRole("button", { name: `Abrir ${song.title}` }).click();
-    await page.getByRole("button", { name: "Tocar" }).click();
 
     const row = page.locator(`[data-player-line-id="${line.id}"]`);
     await expect(row).toBeVisible();
@@ -132,7 +131,6 @@ test.describe("Alinhamento dos acordes no player", () => {
       await page.locator('button[title="Biblioteca"]').click();
     }
     await page.getByRole("button", { name: "Abrir Canção Acentuada" }).click();
-    await page.getByRole("button", { name: "Tocar" }).click();
     // Simula aparelho em que a fonte monoespaçada é substituída por uma proporcional.
     await page.addStyleTag({
       content:

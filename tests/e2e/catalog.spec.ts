@@ -27,7 +27,6 @@ test.describe("Catálogo inicial", () => {
     await page
       .getByRole("button", { name: "Abrir Dai-nos a Paz (40 Anos)" })
       .click();
-    await page.getByRole("button", { name: "Tocar" }).click();
     await expect(
       page.getByText("Cordeiro de Deus, que tirais o pecado do mundo").first(),
     ).toBeVisible();

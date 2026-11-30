@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { buildLineSegments } from "@/domain/songs/line-segments";
 import { transposeChord } from "@/domain/songs/transpose";
 import type { SongSection, SongSectionType } from "@/domain/songs/types";
@@ -16,7 +17,7 @@ export function sectionName(section: SongSection): string {
   return section.label ?? sectionLabels[section.type] ?? "Seção";
 }
 
-export function SongSections({
+export const SongSections = memo(function SongSections({
   sections,
   transpose = 0,
   lineSpacing = 1.75,
@@ -77,4 +78,4 @@ export function SongSections({
       ))}
     </>
   );
-}
+});

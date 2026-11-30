@@ -60,7 +60,6 @@ test.describe("Atualização do catálogo no aparelho (#94)", () => {
       await page.locator('button[title="Biblioteca"]').click();
     }
     await page.getByRole("button", { name: `Abrir ${current.title}` }).click();
-    await page.getByRole("button", { name: "Tocar" }).click();
   }
 
   test("cópia antiga é substituída pela versão corrigida e vai para o backup", async ({

@@ -14,39 +14,52 @@ body {
 }
 
 :root {
-  --background: #080a0d;
-  --foreground: #f7f8fa;
-  --muted: #98a2b3;
-  --surface: #11151a;
-  --panel: #181d24;
-  --control-background: #151a21;
-  --control-background-hover: #1c232c;
-  --control-border: #2a323d;
-  --control-border-focus: #8b6b25;
-  --control-foreground: #f7f8fa;
-  --control-placeholder: #798395;
-  --brand: #d6a72e;
-  --brand-soft: #f0c84b;
+  /* Regra 60/30/10 (#98).
+     60% primária: fundo e superfícies base.
+     30% secundária: painéis, cartões, controles e bordas.
+     10% destaque: ação principal, estado ativo e acorde (cor do tema). */
+  --primary: #0b0e13;
+  --primary-raised: #11151b;
+  --secondary: #1a212b;
+  --secondary-hover: #232c38;
+  --secondary-border: #2c3644;
+  --accent: #d6a72e;
+  --accent-soft: #f0c84b;
+  --on-accent: #15110a;
   --chord: #ff8a00;
+
+  --background: var(--primary);
+  --surface: var(--primary-raised);
+  --panel: var(--secondary);
+  --foreground: #f7f8fa;
+  --muted: #9aa4b2;
+  --control-background: var(--secondary);
+  --control-background-hover: var(--secondary-hover);
+  --control-border: var(--secondary-border);
+  --control-border-focus: var(--accent);
+  --control-foreground: #f7f8fa;
+  --control-placeholder: #8792a3;
+  --brand: var(--accent);
+  --brand-soft: var(--accent-soft);
   color-scheme: dark;
 }
 
 :root[data-theme="purple"] {
-  --brand: #7c5cff;
-  --brand-soft: #a18cff;
-  --chord: #ff8a00;
+  --accent: #8b6dff;
+  --accent-soft: #b3a2ff;
+  --on-accent: #0d0820;
 }
 
 :root[data-theme="gold"] {
-  --brand: #d6a72e;
-  --brand-soft: #f0c84b;
-  --chord: #ff8a00;
+  --accent: #d6a72e;
+  --accent-soft: #f0c84b;
+  --on-accent: #15110a;
 }
 
 :root[data-theme="blue"] {
-  --brand: #0c64d3;
-  --brand-soft: #69a7ff;
-  --chord: #ff8a00;
+  --accent: #4b94f0;
+  --accent-soft: #8dc0ff;
+  --on-accent: #06142a;
 }
 
 @theme inline {
@@ -61,6 +74,10 @@ body {
   --color-control-border-focus: var(--control-border-focus);
   --color-control-foreground: var(--control-foreground);
   --color-control-placeholder: var(--control-placeholder);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
   --color-chord: var(--chord);
@@ -143,7 +160,7 @@ select:disabled {
 
 option:checked,
 option:hover {
-  color: #ffffff;
+  color: var(--on-accent);
   background-color: var(--brand);
 }
 
