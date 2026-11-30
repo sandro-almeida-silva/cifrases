@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.23.0](https://github.com/sandro-almeida-silva/cifrases/compare/v1.22.2...v1.23.0) (2026-11-30)
+
+
+### Features
+
+* **player:** abrir direto no player, paleta 60/30/10 e interface fluida ([#97](https://github.com/sandro-almeida-silva/cifrases/issues/97), [#98](https://github.com/sandro-almeida-silva/cifrases/issues/98), [#99](https://github.com/sandro-almeida-silva/cifrases/issues/99)) ([#100](https://github.com/sandro-almeida-silva/cifrases/issues/100)) ([719634c](https://github.com/sandro-almeida-silva/cifrases/commit/719634c94a7050a05e3a490e91ffcef0954740e8)), closes [#82](https://github.com/sandro-almeida-silva/cifrases/issues/82) [#83](https://github.com/sandro-almeida-silva/cifrases/issues/83) [#86](https://github.com/sandro-almeida-silva/cifrases/issues/86) [#85](https://github.com/sandro-almeida-silva/cifrases/issues/85) [#88](https://github.com/sandro-almeida-silva/cifrases/issues/88) [#89](https://github.com/sandro-almeida-silva/cifrases/issues/89) [#91](https://github.com/sandro-almeida-silva/cifrases/issues/91) [#92](https://github.com/sandro-almeida-silva/cifrases/issues/92) [#91](https://github.com/sandro-almeida-silva/cifrases/issues/91) [#92](https://github.com/sandro-almeida-silva/cifrases/issues/92) [#91](https://github.com/sandro-almeida-silva/cifrases/issues/91) [#94](https://github.com/sandro-almeida-silva/cifrases/issues/94) [#95](https://github.com/sandro-almeida-silva/cifrases/issues/95) [#94](https://github.com/sandro-almeida-silva/cifrases/issues/94) [#83](https://github.com/sandro-almeida-silva/cifrases/issues/83) [85/#86](https://github.com/sandro-almeida-silva/cifrases/issues/86) [#95](https://github.com/sandro-almeida-silva/cifrases/issues/95)
+
 ## [1.22.2](https://github.com/sandro-almeida-silva/cifrases/compare/v1.22.1...v1.22.2) (2026-11-29)
 
 
