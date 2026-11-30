@@ -60,7 +60,7 @@ export function PlaylistsView({
       >
         <label htmlFor="playlist-name" className="sr-only">Nome do repertório</label>
         <input id="playlist-name" className={inputClass} placeholder="Nome do repertório" value={name} onChange={(event) => setName(event.target.value)} />
-        <button type="submit" className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={!name.trim()}>Criar repertório</button>
+        <button type="submit" className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-50" disabled={!name.trim()}>Criar repertório</button>
       </form>
 
       <details className="mt-4 rounded-2xl border border-white/10 p-4" open={Boolean(plan)}>
@@ -89,7 +89,7 @@ export function PlaylistsView({
               onChange={(event) => setListText(event.target.value)}
             />
           </div>
-          <button type="submit" className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={!listText.trim()}>Criar repertório da lista</button>
+          <button type="submit" className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-50" disabled={!listText.trim()}>Criar repertório da lista</button>
         </form>
       </details>
 
@@ -107,7 +107,7 @@ export function PlaylistsView({
                 entry.songId ? null : (
                   <li key={`${entry.title}-${index}`} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-sm">
                     <span className="min-w-0 flex-1 truncate">{entry.title}{entry.artist ? ` (${entry.artist})` : ""}</span>
-                    <button type="button" className="rounded-xl bg-brand px-3 py-1.5 text-white" onClick={() => onImportPending(index)}>Importar cifra de {entry.title}</button>
+                    <button type="button" className="rounded-xl bg-brand px-3 py-1.5 text-on-accent" onClick={() => onImportPending(index)}>Importar cifra de {entry.title}</button>
                   </li>
                 ),
               )}
@@ -130,7 +130,7 @@ export function PlaylistsView({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-lg font-bold">{playlist.name}</h2>
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={items.length === 0} onClick={() => onPlay(playlist.id)}>
+                    <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-on-accent disabled:opacity-50" disabled={items.length === 0} onClick={() => onPlay(playlist.id)}>
                       <Play size={14} /> Tocar repertório
                     </button>
                     <button

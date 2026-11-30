@@ -63,3 +63,14 @@ Feature: Biblioteca musical
     When o músico entra em tela cheia
     Then o bloco da música deve ficar centralizado na tela
     And a página deve usar a área do recorte da tela
+
+  Scenario: letra e cifras com um único clique
+    Given a biblioteca foi carregada
+    When o músico clica em uma música
+    Then a letra e as cifras devem aparecer imediatamente
+    And não deve existir a tela de detalhes com a estrutura
+
+  Scenario: ações da música sem passar por detalhes
+    Given a biblioteca foi carregada
+    Then o cartão da música deve oferecer editar, duplicar e excluir
+    And o player deve oferecer apresentar e voltar para a biblioteca

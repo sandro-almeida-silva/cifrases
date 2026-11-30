@@ -48,7 +48,6 @@ test.describe("Tela cheia do player (#89)", () => {
       await page.locator('button[title="Biblioteca"]').click();
     }
     await page.getByRole("button", { name: "Abrir Canção Tela Cheia" }).click();
-    await page.getByRole("button", { name: "Tocar" }).click();
   }
 
   test("simula tela cheia quando o navegador não tem Fullscreen API", async ({

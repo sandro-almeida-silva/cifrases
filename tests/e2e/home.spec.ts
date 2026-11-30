@@ -56,8 +56,6 @@ test.describe("Cifrases", () => {
     await expect(page.getByText("Primeira Canção")).toBeVisible();
     await page.getByRole("button", { name: "Abrir Primeira Canção" }).click();
     await expect(page.getByRole("heading", { name: "Primeira Canção" })).toBeVisible();
-    await expect(page.getByText("Detalhes da música")).toBeVisible();
-    await page.getByRole("button", { name: "Tocar" }).click();
     await expect(page.getByRole("heading", { name: "Primeira Canção" })).toBeVisible();
     await expect(page.getByText("Aguardando evento")).toBeVisible();
     await expect(page.getByText("A música começa quando o tempo encontra a letra.")).toBeVisible();
@@ -88,7 +86,6 @@ test.describe("Cifrases", () => {
     }
 
     await page.getByRole("button", { name: "Abrir Primeira Canção" }).click();
-    await page.getByRole("button", { name: "Tocar" }).click();
 
     const lyric = page.getByText("A música começa quando o tempo encontra a letra.");
     const initialSize = await lyric.evaluate((element) => getComputedStyle(element).fontSize);
@@ -103,7 +100,6 @@ test.describe("Cifrases", () => {
 
     await page.reload();
     await page.getByRole("button", { name: "Abrir Primeira Canção" }).click();
-    await page.getByRole("button", { name: "Tocar" }).click();
     await expect(page.getByRole("button", { name: "Alto contraste" })).toHaveAttribute("aria-pressed", "true");
 
     await page.getByRole("button", { name: "Restaurar padrão" }).click();
@@ -119,7 +115,6 @@ test.describe("Cifrases", () => {
     }
 
     await page.getByRole("button", { name: "Abrir Primeira Canção" }).click();
-    await page.getByRole("button", { name: "Tocar" }).click();
 
     await expect(page.getByRole("button", { name: "Tocar áudio" })).toBeVisible();
     await expect(page.getByRole("slider", { name: "Progresso do áudio" })).toBeVisible();
@@ -139,24 +134,23 @@ test.describe("Cifrases", () => {
     expect(persisted).toContain("data:audio/wav");
   });
 
-  test("duplicates and deletes a song from details", async ({ page }, testInfo) => {
+  test("duplicates and deletes a song from the library", async ({ page }, testInfo) => {
     await page.goto("/");
     if (testInfo.project.name === "mobile-chrome") {
       await page.getByRole("button", { name: "Abrir menu" }).click();
       await page.locator('button[title="Biblioteca"]').click();
     }
 
-    await page.getByRole("button", { name: "Abrir Primeira Canção" }).click();
     await page.getByRole("button", { name: "Duplicar" }).click();
-    await expect(page.getByRole("heading", { name: "Primeira Canção (cópia)" })).toBeVisible();
-
-    await page.getByRole("button", { name: "Biblioteca" }).last().click();
-    await expect(page.getByText("Primeira Canção (cópia)")).toBeVisible();
+    await expect(page.getByText("Primeira Canção (cópia)", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Abrir Primeira Canção (cópia)" }).click();
+    await expect(page.getByRole("heading", { name: "Primeira Canção (cópia)" })).toBeVisible();
+    await page.getByRole("button", { name: "Biblioteca" }).last().click();
+
     page.once("dialog", (dialog) => dialog.accept());
-    await page.getByRole("button", { name: "Excluir" }).click();
-    await expect(page.getByRole("heading", { name: "Primeira Canção (cópia)" })).not.toBeVisible();
+    await page.getByRole("article").filter({ hasText: "Primeira Canção (cópia)" }).getByRole("button", { name: "Excluir" }).click();
+    await expect(page.getByText("Primeira Canção (cópia)", { exact: true })).toHaveCount(0);
   });
 
   test("desktop sidebar starts collapsed and can expand", async ({ page }, testInfo) => {
@@ -201,7 +195,8 @@ test.describe("Cifrases", () => {
     await expect(page.getByRole("heading", { name: "Canção Completa" })).toBeVisible();
 
     await page.getByRole("button", { name: "Biblioteca" }).last().click();
-    await expect(page.getByRole("heading", { name: "Canção Completa" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Suas músicas" })).toBeVisible();
+    await expect(page.getByText("Canção Completa", { exact: true })).toBeVisible();
 
     const saved = await page.evaluate(() => {
       const raw = localStorage.getItem("cifrases:songs:v1");
@@ -582,9 +577,7 @@ test.describe("Cifrases", () => {
     await expect(openButton).toBeVisible();
     await openButton.click();
 
-    await expect(page.getByText("Detalhes da música", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Primeira Canção" })).toBeVisible();
-    await page.getByRole("button", { name: "Tocar" }).click();
 
     await expect(page.getByText("Rolagem automática")).toBeVisible();
     await expect(page.getByRole("button", { name: "Pausar" })).toHaveAttribute("aria-pressed", "true");

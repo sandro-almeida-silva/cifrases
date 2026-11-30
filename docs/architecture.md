@@ -35,9 +35,8 @@ A persistência deve ser acessada por repository/service. A UI não conhece deta
 Os modos de uso são projeções do mesmo domínio:
 
 - Biblioteca
-- Detalhes/preparação
 - Editor
-- Player
+- Player (abre direto da biblioteca; tela de detalhes removida em #97)
 - Apresentação 16:9
 - Modo palco
 

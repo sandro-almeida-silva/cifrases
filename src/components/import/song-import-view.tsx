@@ -85,7 +85,7 @@ export function SongImportView({
       <div className="mt-6 flex flex-wrap gap-2">
         <button
           type="button"
-          className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           disabled={!canSave}
           onClick={() => onSave(parsed, { title, artist, key })}
         >

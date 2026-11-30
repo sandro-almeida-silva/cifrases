@@ -8,6 +8,7 @@ import {
   AudioLines,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Heart,
   Library,
   ListMusic,
@@ -26,7 +27,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { PlaylistsView } from "@/components/playlists/playlists-view";
@@ -45,7 +46,6 @@ import {
   validateOriginalImport,
   loadLibraryState,
   loadSongs,
-  resolveMediaUrl,
   saveEditorAutosave,
   clearEditorAutosave,
   saveLibraryState,
@@ -70,7 +70,7 @@ import { resolveTimelineEvent } from "@/domain/songs/timeline";
 import { transposeKey } from "@/domain/songs/transpose";
 import type { ChordPlacement, Song, SongLine, SongSection, SongSectionType, SongTimelineEvent } from "@/domain/songs/types";
 
-type View = "library" | "playlists" | "import" | "editor" | "detail" | "player" | "presentation" | "settings";
+type View = "library" | "playlists" | "import" | "editor" | "player" | "presentation" | "settings";
 type SortMode = "title" | "artist" | "recent";
 
 type DraftErrors = {
@@ -288,8 +288,9 @@ export default function HomePage() {
 
   const song = songs.find((item) => item.id === selectedId) ?? null;
 
+  const deferredQuery = useDeferredValue(query);
   const filteredSongs = useMemo(() => {
-    const text = query.trim().toLowerCase();
+    const text = deferredQuery.trim().toLowerCase();
     return [...songs]
       .filter((item) => {
         const haystack = `${item.title} ${item.artist ?? ""} ${item.category ?? ""}`.toLowerCase();
@@ -300,7 +301,7 @@ export default function HomePage() {
         if (sort === "recent") return library.recent.indexOf(a.id) - library.recent.indexOf(b.id);
         return a.title.localeCompare(b.title);
       });
-  }, [category, library.recent, query, sort, songs]);
+  }, [category, library.recent, deferredQuery, sort, songs]);
 
   const categories = Array.from(
     new Set(songs.map((item) => item.category).filter((value): value is string => Boolean(value))),
@@ -343,7 +344,7 @@ export default function HomePage() {
       ...state,
       recent: [id, ...state.recent.filter((item) => item !== id)].slice(0, 20),
     }));
-    setView("detail");
+    setView("player");
   }
 
   function duplicateSong(item: Song) {
@@ -368,7 +369,8 @@ export default function HomePage() {
       ...state,
       recent: [copy.id, ...state.recent.filter((id) => id !== copy.id)].slice(0, 20),
     }));
-    setView("detail");
+    setSelectedId(null);
+    setView("library");
   }
 
   function changePlaylists(change: (playlists: Playlist[]) => Playlist[]) {
@@ -902,6 +904,7 @@ export default function HomePage() {
           onSort={setSort}
           onOpen={openSong}
           onEdit={startEdit}
+          onDuplicate={duplicateSong}
           onDelete={deleteSong}
           onFavorite={toggleFavorite}
           onNew={startNew}
@@ -970,18 +973,6 @@ export default function HomePage() {
         />
       ) : null}
 
-      {view === "detail" ? (
-        <DetailView
-          song={song}
-          onBack={() => navigateFromEditor("library")}
-          onPlay={() => song && setView("player")}
-          onEdit={() => song && startEdit(song)}
-          onDuplicate={() => song && duplicateSong(song)}
-          onDelete={() => song && deleteSong(song.id)}
-          onPresentation={() => song && setView("presentation")}
-        />
-      ) : null}
-
       {view === "player" ? (
         <PlayerView
           song={song}
@@ -995,7 +986,9 @@ export default function HomePage() {
           currentSecond={currentSecond}
           playing={playing}
           audioRef={audioRef}
-          onBack={() => setView("detail")}
+          onBack={() => setView(activePlaylistId ? "playlists" : "library")}
+          backLabel={activePlaylistId ? "Repertórios" : "Biblioteca"}
+          onPresentation={() => setView("presentation")}
           onEdit={() => song && startEdit(song)}
           onTranspose={setTranspose}
           onPreferences={updatePlayerPreferences}
@@ -1046,7 +1039,7 @@ export default function HomePage() {
       <div className="flex min-h-screen">
         <aside
           className={[
-            "fixed inset-y-0 left-0 z-40 border-r border-white/10 bg-surface transition-[width,transform,padding] duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:overflow-visible",
+            "fixed inset-y-0 left-0 z-40 border-r border-white/10 bg-surface transition-transform duration-150 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:overflow-visible",
             desktopSidebarCollapsed ? "lg:w-20 lg:p-3" : "lg:w-72 lg:p-5",
             "w-72 p-5",
             mobileMenu ? "translate-x-0" : "-translate-x-full",
@@ -1071,7 +1064,7 @@ export default function HomePage() {
           <button
             type="button"
             className={[
-              "mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition hover:brightness-105",
+              "mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 text-sm font-semibold text-on-accent shadow-lg shadow-brand/20 transition hover:brightness-105",
               desktopSidebarCollapsed ? "lg:size-11 lg:rounded-2xl lg:p-0" : "",
             ].join(" ")}
             onClick={startNew}
@@ -1105,7 +1098,7 @@ export default function HomePage() {
         ) : null}
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 border-b border-white/10 bg-background/90 backdrop-blur-xl">
+          <header className="sticky top-0 z-20 border-b border-white/10 bg-background">
             <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
               <button type="button" className="rounded-xl border border-white/10 p-2 lg:hidden" onClick={() => setMobileMenu(true)} aria-label="Abrir menu">
                 <Menu size={18} />
@@ -1183,6 +1176,7 @@ function LibraryView({
   onSort,
   onOpen,
   onEdit,
+  onDuplicate,
   onDelete,
   onFavorite,
   onNew,
@@ -1203,6 +1197,7 @@ function LibraryView({
   onSort: (value: SortMode) => void;
   onOpen: (id: string) => void;
   onEdit: (song: Song) => void;
+  onDuplicate: (song: Song) => void;
   onDelete: (id: string) => void;
   onFavorite: (id: string) => void;
   onNew: () => void;
@@ -1271,7 +1266,7 @@ function LibraryView({
           <Library className="mx-auto text-brand-soft" size={30} />
           <h2 className="mt-3 font-bold">Sua biblioteca está vazia</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted">Cadastre sua primeira música para começar a organizar seu repertório.</p>
-          <button type="button" className="mt-5 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white" onClick={onNew}>Cadastrar primeira música</button>
+          <button type="button" className="mt-5 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-on-accent" onClick={onNew}>Cadastrar primeira música</button>
         </div>
       ) : songs.length === 0 ? (
         <div className="mt-8 rounded-3xl border border-dashed border-white/15 p-10 text-center">
@@ -1282,9 +1277,9 @@ function LibraryView({
       ) : (
         <div className="mt-6 grid gap-3 lg:grid-cols-2">
           {songs.map((item) => (
-            <article key={item.id} className="rounded-2xl border border-white/10 bg-surface p-4">
+            <article key={item.id} className="rounded-2xl border border-white/10 bg-surface p-4 [contain-intrinsic-size:auto_9rem] [content-visibility:auto]">
               <div className="flex gap-4">
-                <button type="button" className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand text-white" onClick={() => onOpen(item.id)} aria-label={`Abrir ${item.title}`}>
+                <button type="button" className="grid size-14 shrink-0 place-items-center rounded-2xl bg-secondary text-accent hover:bg-control-background-hover" onClick={() => onOpen(item.id)} aria-label={`Abrir ${item.title}`}>
                   <Play size={20} fill="currentColor" />
                 </button>
                 <div className="min-w-0 flex-1">
@@ -1307,6 +1302,7 @@ function LibraryView({
               </div>
               <div className="mt-4 flex justify-end gap-1 border-t border-white/8 pt-3">
                 <button type="button" className="rounded-lg p-2 text-muted hover:bg-white/5" onClick={() => onEdit(item)} aria-label="Editar"><Pencil size={15} /></button>
+                <button type="button" className="rounded-lg p-2 text-muted hover:bg-white/5" onClick={() => onDuplicate(item)} aria-label="Duplicar"><Copy size={15} /></button>
                 <button type="button" className="rounded-lg p-2 text-muted hover:bg-red-500/10 hover:text-red-200" onClick={() => onDelete(item.id)} aria-label="Excluir"><Trash2 size={15} /></button>
                 <button type="button" className="rounded-lg p-2 text-brand-soft hover:bg-brand/10" onClick={() => onOpen(item.id)} aria-label="Tocar"><ArrowRight size={16} /></button>
               </div>
@@ -1393,7 +1389,7 @@ function EditorView({
         </div>
         <div className="flex gap-2">
           <button type="button" className="rounded-xl border border-white/10 px-3 py-2 text-sm" onClick={onCancel}>Cancelar</button>
-          <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white" onClick={onSave}><Save size={15} /> Salvar</button>
+          <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-on-accent" onClick={onSave}><Save size={15} /> Salvar</button>
         </div>
       </div>
 
@@ -1443,7 +1439,7 @@ function EditorView({
             </div>
             <button
               type="button"
-              className="rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              className="rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-on-accent disabled:opacity-50"
               onClick={onExtractOcr}
               disabled={ocrState.status === "running"}
             >
@@ -1801,122 +1797,6 @@ function TimelineEditor({
   );
 }
 
-function DetailView({
-  song,
-  onBack,
-  onPlay,
-  onEdit,
-  onDuplicate,
-  onDelete,
-  onPresentation,
-}: {
-  song: Song | null;
-  onBack: () => void;
-  onPlay: () => void;
-  onEdit: () => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
-  onPresentation: () => void;
-}) {
-  if (!song) {
-    return (
-      <section className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
-        <h1 className="text-2xl font-black">Música indisponível</h1>
-        <p className="mt-2 text-sm text-muted">A música solicitada não existe mais ou não está disponível na biblioteca.</p>
-        <button type="button" className="mt-5 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white" onClick={onBack}>Voltar para a biblioteca</button>
-      </section>
-    );
-  }
-
-  const coverUrl = resolveMediaUrl(song.media, "cover");
-  const audioUrl = resolveMediaUrl(song.media, "audio");
-  const timelineAvailable = Boolean(song.timeline?.events.length);
-  const presentationAvailable = song.sections.length > 0;
-
-  return (
-    <section>
-      <button type="button" className="inline-flex items-center gap-2 text-sm text-muted" onClick={onBack}><ArrowLeft size={15} /> Biblioteca</button>
-
-      <div className="mt-5 overflow-hidden rounded-3xl border border-white/10 bg-surface">
-        <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[220px_1fr]">
-          <div className="aspect-square overflow-hidden rounded-2xl bg-brand/10">
-            {coverUrl ? (
-              <img src={coverUrl} alt={`Capa de ${song.title}`} className="h-full w-full object-cover" />
-            ) : (
-              <div className="grid h-full place-items-center text-5xl font-black text-brand-soft">{song.title.slice(0, 1).toUpperCase()}</div>
-            )}
-          </div>
-
-          <div className="flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-soft">Detalhes da música</p>
-              <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">{song.title}</h1>
-              <p className="mt-2 text-base text-muted">{song.artist || "Artista não informado"}</p>
-              <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                {song.key ? <span className="rounded-full bg-chord/10 px-3 py-1.5 text-chord">Tonalidade {song.key}</span> : null}
-                {song.bpm ? <span className="rounded-full bg-white/5 px-3 py-1.5 text-muted">{song.bpm} BPM</span> : null}
-                {song.category ? <span className="rounded-full bg-white/5 px-3 py-1.5 text-muted">{song.category}</span> : null}
-                <span className="rounded-full bg-white/5 px-3 py-1.5 text-muted">{song.sections.length} seções</span>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-2">
-              <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white" onClick={onPlay}><Play size={16} fill="currentColor" /> Tocar</button>
-              <button type="button" className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm" onClick={onEdit}><Pencil size={16} /> Editar</button>
-              <button type="button" className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm" onClick={onDuplicate}><Plus size={16} /> Duplicar</button>
-              <button type="button" className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm" onClick={onPresentation} disabled={!presentationAvailable}><Presentation size={16} /> Apresentar</button>
-              <button type="button" className="inline-flex items-center gap-2 rounded-xl border border-red-400/20 px-4 py-2.5 text-sm text-red-200" onClick={onDelete}><Trash2 size={16} /> Excluir</button>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid gap-3 border-t border-white/10 p-5 sm:grid-cols-3">
-          <ResourceCard label="Áudio" available={Boolean(audioUrl)} detail={audioUrl ? "Disponível para reprodução" : "Nenhum áudio associado"} />
-          <ResourceCard label="Timeline" available={timelineAvailable} detail={timelineAvailable ? `${song.timeline?.events.length} eventos` : "Ainda não configurada"} />
-          <ResourceCard label="Apresentação" available={presentationAvailable} detail={presentationAvailable ? "Estrutura pronta para 16:9" : "Sem estrutura"} />
-        </div>
-      </div>
-
-      <div className="mt-5 rounded-3xl border border-white/10 bg-surface p-5 sm:p-7">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold">Estrutura</h2>
-            <p className="mt-1 text-sm text-muted">Conteúdo persistido da música.</p>
-          </div>
-          <span className="text-xs text-muted">{song.sections.reduce((total, section) => total + section.lines.length, 0)} linhas</span>
-        </div>
-        <div className="mt-5 space-y-6">
-          {song.sections.map((section) => (
-            <div key={section.id}>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-soft">{sectionName(section)}</p>
-              <div className="mt-2 space-y-2">
-                {section.lines.map((item) => (
-                  <div key={item.id} className="rounded-xl bg-background/40 px-3 py-2">
-                    <p className="font-medium">{item.text || "Linha instrumental"}</p>
-                    {item.chords?.length ? <p className="mt-1 font-mono text-xs text-chord">{chordText(item.chords)}</p> : null}
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ResourceCard({ label, available, detail }: { label: string; available: boolean; detail: string }) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-background/30 p-4">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-semibold">{label}</span>
-        <span className={`rounded-full px-2 py-1 text-[11px] ${available ? "bg-emerald-400/10 text-emerald-200" : "bg-white/5 text-muted"}`}>{available ? "Disponível" : "Indisponível"}</span>
-      </div>
-      <p className="mt-2 text-xs text-muted">{detail}</p>
-    </div>
-  );
-}
-
 /** Em tela cheia a letra sobra espaço: parte de uma fonte maior (A−/A+ continuam valendo). */
 const FULLSCREEN_FONT_BOOST = 1.25;
 
@@ -1933,6 +1813,8 @@ function PlayerView({
   playing,
   audioRef,
   onBack,
+  backLabel,
+  onPresentation,
   onEdit,
   onTranspose,
   onPreferences,
@@ -1966,6 +1848,8 @@ function PlayerView({
   playing: boolean;
   audioRef: React.RefObject<HTMLAudioElement | null>;
   onBack: () => void;
+  backLabel: string;
+  onPresentation: () => void;
   onEdit: () => void;
   onTranspose: (value: number) => void;
   onPreferences: (patch: Partial<typeof defaultPlayerPreferences>) => void;
@@ -2092,16 +1976,16 @@ function PlayerView({
       {isFullscreen ? (
         <div className="fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[max(0.5rem,env(safe-area-inset-top))] z-[60] flex flex-col items-end gap-2">
           <div className="flex gap-2">
-            <button type="button" className="grid size-10 place-items-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur" onClick={() => setControlsOpen((value) => !value)} aria-label="Controles" aria-expanded={controlsOpen}><Settings2 size={18} /></button>
-            <button type="button" className="grid size-10 place-items-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur" onClick={toggleFullscreen} aria-label="Sair da tela cheia"><X size={18} /></button>
+            <button type="button" className="grid size-10 place-items-center rounded-full border border-white/20 bg-black/80 text-white" onClick={() => setControlsOpen((value) => !value)} aria-label="Controles" aria-expanded={controlsOpen}><Settings2 size={18} /></button>
+            <button type="button" className="grid size-10 place-items-center rounded-full border border-white/20 bg-black/80 text-white" onClick={toggleFullscreen} aria-label="Sair da tela cheia"><X size={18} /></button>
           </div>
           {controlsOpen ? (
-            <fieldset aria-label="Controles da tela cheia" className="m-0 flex min-w-0 max-w-[min(22rem,90vw)] flex-wrap justify-end gap-2 rounded-2xl border border-white/20 bg-black/75 p-2 backdrop-blur">
+            <fieldset aria-label="Controles da tela cheia" className="m-0 flex min-w-0 max-w-[min(22rem,90vw)] flex-wrap justify-end gap-2 rounded-2xl border border-white/20 bg-black/85 p-2">
               <button type="button" className="rounded-xl border border-white/20 px-3 py-2 text-sm text-white" onClick={() => onPreferences({ fontScale: Math.max(0.8, preferences.fontScale - 0.1) })}>A−</button>
               <button type="button" className="rounded-xl border border-white/20 px-3 py-2 text-sm text-white" onClick={() => onPreferences({ fontScale: Math.min(1.6, preferences.fontScale + 0.1) })}>A+</button>
-              <button type="button" className="rounded-xl bg-brand px-3 py-2 text-sm text-white" onClick={() => onTranspose(transpose - 1)}>− ½</button>
+              <button type="button" className="rounded-xl border border-white/10 bg-secondary px-3 py-2 text-sm text-foreground" onClick={() => onTranspose(transpose - 1)}>− ½</button>
               <button type="button" className="rounded-xl border border-white/20 px-3 py-2 text-sm text-white" onClick={() => onTranspose(0)}>Original</button>
-              <button type="button" className="rounded-xl bg-brand px-3 py-2 text-sm text-white" onClick={() => onTranspose(transpose + 1)}>+ ½</button>
+              <button type="button" className="rounded-xl border border-white/10 bg-secondary px-3 py-2 text-sm text-foreground" onClick={() => onTranspose(transpose + 1)}>+ ½</button>
               <button type="button" className="rounded-xl border border-white/20 px-3 py-2 text-sm text-white" onClick={() => (preferences.autoScroll ? onToggleAutoScrollPaused() : onPreferences({ autoScroll: true }))}>
                 {preferences.autoScroll ? (autoScrollPaused ? "Retomar rolagem" : "Pausar rolagem") : "Ativar rolagem"}
               </button>
@@ -2111,12 +1995,12 @@ function PlayerView({
       ) : null}
       {/* Em tela cheia o restante da interface fica oculto, mas montado: o áudio não é interrompido. */}
       <div className={isFullscreen ? "hidden" : undefined}>
-      <button type="button" className="inline-flex items-center gap-2 text-sm text-muted" onClick={onBack}><ArrowLeft size={15} /> Biblioteca</button>
+      <button type="button" className="inline-flex items-center gap-2 text-sm text-muted" onClick={onBack}><ArrowLeft size={15} /> {backLabel}</button>
       {playlistNav ? (
         <nav className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-surface px-3 py-2 text-sm" aria-label="Navegação do repertório">
           <span className="text-muted">Repertório {playlistNav.name}: {playlistNav.position} de {playlistNav.total}</span>
           <button type="button" className="ml-auto rounded-xl border border-white/10 px-3 py-1.5 disabled:opacity-40" disabled={!playlistNav.onPrevious} onClick={playlistNav.onPrevious}>Música anterior</button>
-          <button type="button" className="rounded-xl bg-brand px-3 py-1.5 text-white disabled:opacity-40" disabled={!playlistNav.onNext} onClick={playlistNav.onNext}>Próxima música</button>
+          <button type="button" className="rounded-xl bg-brand px-3 py-1.5 text-on-accent disabled:opacity-40" disabled={!playlistNav.onNext} onClick={playlistNav.onNext}>Próxima música</button>
         </nav>
       ) : null}
       <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
@@ -2130,14 +2014,15 @@ function PlayerView({
         <div className="flex gap-2">
           <button type="button" className="rounded-xl border border-white/10 p-2" onClick={onFavorite} aria-label="Favoritar"><Heart size={16} fill={favorite ? "currentColor" : "none"} /></button>
           <button type="button" className="rounded-xl border border-white/10 p-2" onClick={onEdit} aria-label="Editar"><Pencil size={16} /></button>
+          <button type="button" className="rounded-xl border border-white/10 p-2 disabled:opacity-40" onClick={onPresentation} disabled={song.sections.length === 0} aria-label="Apresentar"><Presentation size={16} /></button>
           <button type="button" className="rounded-xl border border-white/10 px-3 py-2 text-sm" onClick={() => onPreferences({ autoScroll: !preferences.autoScroll })}>Auto-scroll {preferences.autoScroll ? "on" : "off"}</button>
         </div>
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2 rounded-2xl border border-white/10 bg-surface p-3">
-        <button type="button" className="rounded-xl bg-brand px-3 py-2 text-sm" onClick={() => onTranspose(transpose + 1)}>+ ½</button>
+        <button type="button" className="rounded-xl border border-white/10 bg-secondary px-3 py-2 text-sm" onClick={() => onTranspose(transpose + 1)}>+ ½</button>
         <button type="button" className="rounded-xl border border-white/10 px-3 py-2 text-sm" onClick={() => onTranspose(0)}>Original</button>
-        <button type="button" className="rounded-xl bg-brand px-3 py-2 text-sm" onClick={() => onTranspose(transpose - 1)}>− ½</button>
+        <button type="button" className="rounded-xl border border-white/10 bg-secondary px-3 py-2 text-sm" onClick={() => onTranspose(transpose - 1)}>− ½</button>
         <button type="button" className="rounded-xl border border-white/10 px-3 py-2 text-sm" onClick={() => onPreferences({ fontScale: Math.max(0.8, preferences.fontScale - 0.1) })}>A−</button>
         <button type="button" className="rounded-xl border border-white/10 px-3 py-2 text-sm" onClick={() => onPreferences({ fontScale: Math.min(1.6, preferences.fontScale + 0.1) })}>A+</button>
         <button type="button" className="rounded-xl border border-white/10 px-3 py-2 text-sm" onClick={() => onPreferences({ lineSpacing: Math.max(1.2, preferences.lineSpacing - 0.15) })}>Espaço −</button>
@@ -2164,7 +2049,7 @@ function PlayerView({
             onError={onAudioError}
           />
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand text-white" onClick={onToggleAudio} aria-label={playing ? "Pausar áudio" : "Tocar áudio"}>
+            <button type="button" className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand text-on-accent" onClick={onToggleAudio} aria-label={playing ? "Pausar áudio" : "Tocar áudio"}>
               {playing ? <Pause size={17} /> : <Play size={17} fill="currentColor" />}
             </button>
             <span className="min-w-24 text-xs font-mono text-muted">{formatTime(currentSecond)} / {formatTime(audioDuration)}</span>
@@ -2181,22 +2066,20 @@ function PlayerView({
         </div>
       ) : null}
 
-      <div className="mt-3 flex items-center justify-between rounded-2xl border border-white/10 bg-surface px-3 py-2 text-xs">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-surface px-3 py-2 text-xs">
         <span>{song.timeline?.events.length ? (timelineSynced ? "Sincronizado" : "Aguardando evento") : "Sem sincronização"}</span>
-        <span className="text-muted">{song.timeline?.events.length ? "Timeline" : "Sem timeline"}</span>
-      </div>
-
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-surface px-3 py-2 text-xs">
-        <span className="text-muted">Rolagem automática</span>
-        <button
-          type="button"
-          className="rounded-xl border border-white/10 px-3 py-1.5 font-semibold"
-          aria-pressed={preferences.autoScroll && !autoScrollPaused}
-          onClick={onToggleAutoScrollPaused}
-          disabled={!preferences.autoScroll}
-        >
-          {preferences.autoScroll ? (autoScrollPaused ? "Retomar" : "Pausar") : "Desativada"}
-        </button>
+        <span className="flex items-center gap-3">
+          <span className="text-muted">Rolagem automática</span>
+          <button
+            type="button"
+            className="rounded-xl border border-white/10 px-3 py-1.5 font-semibold"
+            aria-pressed={preferences.autoScroll && !autoScrollPaused}
+            onClick={onToggleAutoScrollPaused}
+            disabled={!preferences.autoScroll}
+          >
+            {preferences.autoScroll ? (autoScrollPaused ? "Retomar" : "Pausar") : "Desativada"}
+          </button>
+        </span>
       </div>
 
       <div className="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-surface p-2">
