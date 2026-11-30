@@ -195,7 +195,8 @@ test.describe("Cifrases", () => {
     await expect(page.getByRole("heading", { name: "Canção Completa" })).toBeVisible();
 
     await page.getByRole("button", { name: "Biblioteca" }).last().click();
-    await expect(page.getByRole("heading", { name: "Canção Completa" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Suas músicas" })).toBeVisible();
+    await expect(page.getByText("Canção Completa", { exact: true })).toBeVisible();
 
     const saved = await page.evaluate(() => {
       const raw = localStorage.getItem("cifrases:songs:v1");
